@@ -15,6 +15,52 @@ export type TweenableKey<T> = {
   [K in keyof T]-?: NonNullable<T[K]> extends Tweenable ? K : never;
 }[keyof T];
 
+/** Animates a property of an object. */
+export interface PropertyTween {
+  /**
+   * Animates a property of an object.
+   * @param target The object, which `tween.kill(target)` finds the tween by.
+   * @param key The name of the property.
+   * @param end Where to go.
+   * @param duration Seconds.
+   * @example
+   * tween.property(this, 'speed', 10, 0.5);
+   * tween.property(this.app.scene, 'exposure', 2, 1);
+   */
+  <K extends PropertyKey, V extends Tweenable>(
+    target: { [P in K]: V | null | undefined },
+    key: K,
+    end: Widen<V>,
+    duration: number,
+  ): Tweener<Widen<V>>;
+  /** For editors, to complete the names that can be animated. */
+  <T extends object, K extends TweenableKey<T>>(
+    target: T,
+    key: K,
+    end: Widen<NonNullable<T[K]>>,
+    duration: number,
+  ): Tweener<Widen<NonNullable<T[K]>>>;
+  /** Never fits. It is there for editors, which can only complete the names on `this` with it. */
+  <T extends object>(target: T, key: keyof T, end: never, duration: number): Tweener<Tweenable>;
+}
+
+function property(
+  target: object,
+  key: string,
+  end: Tweenable,
+  duration: number,
+): Tweener<Tweenable> {
+  const object = target as Record<string, Tweenable>;
+  const set = (value: Tweenable): void => {
+    const current = object[key] as { copy?(from: unknown): void } | undefined;
+    // A plain field keeps its own vector. Others get a new one, as they might hold on to it.
+    if (typeof value !== 'object') object[key] = value;
+    else if (Object.hasOwn(target, key) && current?.copy) current.copy(value);
+    else object[key] = valueType<Tweenable>(value).copy(value);
+  };
+  return animate<Tweenable, Tweenable>(target, { get: () => object[key]!, set }, end, duration);
+}
+
 /** What tweens are found by: an id, or the object they belong to. */
 export type TweenFilter = string | number | object;
 
@@ -64,23 +110,7 @@ export const tween = {
    * tween.property(this, 'speed', 10, 0.5);
    * tween.property(this.app.scene, 'exposure', 2, 1);
    */
-  property<T extends object, K extends TweenableKey<T>>(
-    target: T,
-    key: K,
-    end: Widen<NonNullable<T[K]>>,
-    duration: number,
-  ): Tweener<Widen<NonNullable<T[K]>>> {
-    type Value = Widen<NonNullable<T[K]>>;
-    const object = target as Record<K, Value>;
-    const set = (value: Value): void => {
-      const current = object[key] as { copy?(from: unknown): void };
-      // A plain field keeps its own vector. Others get a new one, as they might hold on to it.
-      if (typeof value !== 'object') object[key] = value;
-      else if (Object.hasOwn(target, key) && current?.copy) current.copy(value);
-      else object[key] = valueType(value).copy(value);
-    };
-    return animate<Value, Value>(target, { get: () => object[key], set }, end, duration);
-  },
+  property: property as PropertyTween,
 
   /**
    * Goes from one value to another without animating anything itself.

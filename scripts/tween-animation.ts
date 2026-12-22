@@ -1,4 +1,14 @@
-import { Color, Curve, type Entity, Script, StandardMaterial, Vec3 } from 'playcanvas';
+import {
+  BLEND_NONE,
+  BLEND_NORMAL,
+  Color,
+  Curve,
+  type Entity,
+  type Material,
+  Script,
+  StandardMaterial,
+  Vec3,
+} from 'playcanvas';
 import {
   Ease,
   LoopType,
@@ -282,8 +292,7 @@ export class TweenAnimation extends Script {
     if (this.sequence?.isActive) return this.sequence;
     const sequence = tween.sequence().pause();
     for (const given of this.steps) {
-      // A scene that was written by hand can leave fields out.
-      const step: TweenStep = { ...new TweenStep(), ...given };
+      const step = withDefaults(given);
       const made = step.kind === TweenKind.Wait ? undefined : this.makeStep(step);
       const parts = made ?? [tween.sequence().appendInterval(step.duration)];
       parts.forEach((part, i) => {
@@ -377,6 +386,12 @@ export class TweenAnimation extends Script {
   }
 }
 
+/** A scene that was written by hand can leave fields out. The engine makes those undefined. */
+function withDefaults(given: Partial<TweenStep>): TweenStep {
+  const known = Object.entries(given).filter(([, value]) => value !== undefined && value !== null);
+  return { ...new TweenStep(), ...Object.fromEntries(known) };
+}
+
 /** Relative turns can be more than half a turn, which the shortest way would not make. */
 function modeOf(step: TweenStep, added: RotateMode): RotateMode {
   return step.relative ? added : RotateMode.Fast;
@@ -392,11 +407,29 @@ function colorTweens(node: Entity, color: Color, duration: number) {
 function fadeTweens(node: Entity, opacity: number, duration: number) {
   if (node.element) return [node.element.doFade(opacity, duration)];
   if (node.sprite) return [node.sprite.doFade(opacity, duration)];
-  return materialsOf(node).map((material) => material.doFade(opacity, duration));
+  return materialsOf(node).map((material) => {
+    // Without blending, the opacity would not show.
+    if (material.blendType === BLEND_NONE) material.blendType = BLEND_NORMAL;
+    material.update();
+    return material.doFade(opacity, duration);
+  });
 }
 
-/** The materials of the meshes of an object, each once. */
+const ownMaterials = new WeakSet<Material>();
+
+/**
+ * The materials of the meshes of an object, each once. Other objects can use the same ones, so it
+ * gets copies of its own first.
+ */
 function materialsOf(node: Entity): StandardMaterial[] {
-  const materials = node.render?.meshInstances.map(({ material }) => material) ?? [];
-  return [...new Set(materials)].filter((material) => material instanceof StandardMaterial);
+  const copies = new Map<Material, StandardMaterial>();
+  for (const mesh of node.render?.meshInstances ?? []) {
+    const { material } = mesh;
+    if (!(material instanceof StandardMaterial)) continue;
+    const own = copies.get(material) ?? (ownMaterials.has(material) ? material : material.clone());
+    ownMaterials.add(own);
+    copies.set(material, own);
+    if (mesh.material !== own) mesh.material = own;
+  }
+  return [...copies.values()];
 }

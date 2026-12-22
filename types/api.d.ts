@@ -10,6 +10,26 @@ import type { Vec3 } from 'playcanvas';
 export type TweenableKey<T> = {
     [K in keyof T]-?: NonNullable<T[K]> extends Tweenable ? K : never;
 }[keyof T];
+/** Animates a property of an object. */
+export interface PropertyTween {
+    /**
+     * Animates a property of an object.
+     * @param target The object, which `tween.kill(target)` finds the tween by.
+     * @param key The name of the property.
+     * @param end Where to go.
+     * @param duration Seconds.
+     * @example
+     * tween.property(this, 'speed', 10, 0.5);
+     * tween.property(this.app.scene, 'exposure', 2, 1);
+     */
+    <K extends PropertyKey, V extends Tweenable>(target: {
+        [P in K]: V | null | undefined;
+    }, key: K, end: Widen<V>, duration: number): Tweener<Widen<V>>;
+    /** For editors, to complete the names that can be animated. */
+    <T extends object, K extends TweenableKey<T>>(target: T, key: K, end: Widen<NonNullable<T[K]>>, duration: number): Tweener<Widen<NonNullable<T[K]>>>;
+    /** Never fits. It is there for editors, which can only complete the names on `this` with it. */
+    <T extends object>(target: T, key: keyof T, end: never, duration: number): Tweener<Tweenable>;
+}
 /** What tweens are found by: an id, or the object they belong to. */
 export type TweenFilter = string | number | object;
 declare function find(filter: TweenFilter): Tween[];
@@ -38,7 +58,7 @@ export declare const tween: {
      * tween.property(this, 'speed', 10, 0.5);
      * tween.property(this.app.scene, 'exposure', 2, 1);
      */
-    property<T extends object, K extends TweenableKey<T>>(target: T, key: K, end: Widen<NonNullable<T[K]>>, duration: number): Tweener<Widen<NonNullable<T[K]>>>;
+    property: PropertyTween;
     /**
      * Goes from one value to another without animating anything itself.
      * @param from Where to start.
