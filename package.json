@@ -1,0 +1,29 @@
+{
+  "name": "tween",
+  "displayName": "Tween",
+  "description": "",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "scripts": {
+    "build": "rolldown src/index.ts --file index.js --format esm --platform browser --external playcanvas && node tools/build-types.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run build && npm run typecheck && npm run test"
+  },
+  "peerDependencies": {
+    "playcanvas": "^2.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "playcanvas": "2.24.4",
+    "prettier": "^3.10.3",
+    "rolldown": "^1.5.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
