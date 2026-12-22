@@ -10,7 +10,7 @@ import './shortcuts/transform';
 import './shortcuts/components';
 import './shortcuts/control';
 
-export { tween, type TweenableKey, type TweenFilter } from './api';
+export { tween, type TweenFilter } from './api';
 export { Ease, type EaseFunction, type EaseInput, steps } from './ease';
 export {
   AutoPlay,

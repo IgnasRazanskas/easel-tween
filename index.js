@@ -2242,19 +2242,6 @@ function scaleOf(tween) {
 	return tween.timeScale > 0 ? tween.timeScale : 1;
 }
 // src/api.ts
-function property(target, key, end, duration) {
-	const object = target;
-	const set = (value) => {
-		const current = object[key];
-		if (typeof value !== "object") object[key] = value;
-		else if (Object.hasOwn(target, key) && current?.copy) current.copy(value);
-		else object[key] = valueType(value).copy(value);
-	};
-	return animate(target, {
-		get: () => object[key],
-		set
-	}, end, duration);
-}
 function find(filter) {
 	return activeTweens().filter((tween) => tween.id === filter || tween.target === filter);
 }
@@ -2293,7 +2280,19 @@ const tween = {
 	* tween.property(this, 'speed', 10, 0.5);
 	* tween.property(this.app.scene, 'exposure', 2, 1);
 	*/
-	property,
+	property(target, key, end, duration) {
+		const object = target;
+		const set = (value) => {
+			const current = object[key];
+			if (typeof value !== "object") object[key] = value;
+			else if (Object.hasOwn(target, key) && current?.copy) current.copy(value);
+			else object[key] = valueType(value).copy(value);
+		};
+		return animate(target, {
+			get: () => object[key],
+			set
+		}, end, duration);
+	},
 	/**
 	* Goes from one value to another without animating anything itself.
 	* @param from Where to start.
