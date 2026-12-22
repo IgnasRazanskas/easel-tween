@@ -9,4 +9,4 @@ The first version.
 - `tween` for values of your own, sequences, delayed calls, and control of many tweens at once.
 - 35 eases, PlayCanvas curves, functions and stepped eases.
 - The **Tween Animation** component for the Inspector.
-- Types with documentation, and `link-types.mjs` to install them in a game.
+- Types with documentation, for autocomplete in code editors.

@@ -50,20 +50,12 @@ import nothing from it.
 
 ### Autocomplete
 
-So that your code editor completes and explains the methods, run this once with the folder of the
-package and that of the game:
+Easel sets up your code editor when you import the package. The `do…` methods complete in every
+script, and work there without an import. Names such as `Ease` need one: pick the name from the
+suggestions and the editor adds `import { Ease } from 'tween'` for you.
 
-```sh
-node path/to/tween/link-types.mjs path/to/game
-```
-
-It copies the types to `node_modules/@types/tween` of the game. Run it again after `npm install` in
-the game, which removes them, and after an update of this package. If the editor was open, restart
-its TypeScript server (Visual Studio Code: **TypeScript: Restart TS Server**). If you registered the
-package under another name, give that name as the last argument.
-
-An editor only knows the `do…` methods in a project where at least one file has an
-`import … from 'tween'`.
+If an editor that was open has no suggestions yet, restart its TypeScript server (Visual Studio Code:
+**TypeScript: Restart TS Server**).
 
 ## Documentation
 

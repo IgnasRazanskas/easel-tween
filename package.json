@@ -1,7 +1,7 @@
 {
   "name": "tween",
   "displayName": "Tween",
-  "description": "Animate anything over time in one line, after DOTween for Unity: move, turn, scale, jump, fade, color, shake, follow paths and type text.\n\nthis.entity.doMove(new Vec3(0, 5, 0), 1).setEase(Ease.OutBounce);\n\nHas sequences, loops, 35 eases, callbacks and async waiting, for entities, UI, cameras, lights, sounds, materials and values of your own. Add the Tween Animation component to animate without code. See README.md and docs/ for the documentation, and run link-types.mjs for autocomplete in your code editor.",
+  "description": "Animate anything over time in one line, after DOTween for Unity: move, turn, scale, jump, fade, color, shake, follow paths and type text.\n\nthis.entity.doMove(new Vec3(0, 5, 0), 1).setEase(Ease.OutBounce);\n\nHas sequences, loops, 35 eases, callbacks and async waiting, for entities, UI, cameras, lights, sounds, materials and values of your own. Add the Tween Animation component to animate without code. See README.md and docs/ for the documentation.",
   "version": "1.0.0",
   "author": "Ignas",
   "keywords": [
